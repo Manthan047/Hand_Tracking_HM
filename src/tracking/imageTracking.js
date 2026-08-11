@@ -12,6 +12,10 @@ export function createImageTrackingController({ scene, onTrackingStateChange, on
     }
 
     try {
+      if (!window.isSecureContext && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+        throw new Error("Camera access requires a secure context. Please open this app via localhost or https.");
+      }
+
       const { MindARThree } = await import("../../node_modules/mind-ar/dist/mindar-image-three.prod.js");
       mindArThree = new MindARThree({
         container: document.body,
@@ -20,17 +24,30 @@ export function createImageTrackingController({ scene, onTrackingStateChange, on
         uiError: false
       });
 
-      const { renderer, scene: arScene, camera } = mindArThree;
-      scene.add(arScene);
-      scene.add(camera);
+      const { renderer, cssRenderer } = mindArThree;
+
+      renderer.domElement.style.position = "fixed";
+      renderer.domElement.style.inset = "0";
+      renderer.domElement.style.width = "100%";
+      renderer.domElement.style.height = "100%";
+      renderer.domElement.style.zIndex = "2";
+      renderer.domElement.style.pointerEvents = "none";
+
+      cssRenderer.domElement.style.position = "fixed";
+      cssRenderer.domElement.style.inset = "0";
+      cssRenderer.domElement.style.width = "100%";
+      cssRenderer.domElement.style.height = "100%";
+      cssRenderer.domElement.style.zIndex = "2";
+      cssRenderer.domElement.style.pointerEvents = "none";
 
       document.body.appendChild(renderer.domElement);
+      document.body.appendChild(cssRenderer.domElement);
 
       const anchor = mindArThree.addAnchor(0);
       anchorGroup = anchor.group;
       anchorGroup.position.set(0, 0, 0);
       anchorGroup.scale.set(1, 1, 1);
-      scene.add(anchorGroup);
+      mindArThree.scene.add(anchorGroup);
 
       anchor.onTargetFound = () => {
         targetFound = true;
@@ -78,9 +95,7 @@ export function createImageTrackingController({ scene, onTrackingStateChange, on
       return;
     }
 
-    if (targetFound) {
-      return;
-    }
+    mindArThree.renderer.render(mindArThree.scene, mindArThree.camera);
   }
 
   function getAnchorGroup() {
