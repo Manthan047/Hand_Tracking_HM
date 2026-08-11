@@ -28,8 +28,8 @@ const uiManager = createUIManager({
       uiManager.setStatus("Initializing AR tracker...");
       await imageTrackingController.initialize(compiledTarget.targetUrl);
 
-      const selectedObject = objectManager.createSelectedObject(objectKey);
-      imageTrackingController.attachObject(selectedObject);
+      objectManager.createSelectedObject(objectKey);
+      imageTrackingController.attachObject(arObjectRoot);
       objectManager.setVisibility(false);
       uiManager.setStatus("Show target image");
       uiManager.setState("AR_RUNNING");
@@ -43,15 +43,17 @@ const uiManager = createUIManager({
   }
 });
 
-const { scene, animate, setRendererVisible } = createScene();
+const { scene, arObjectRoot, animate, setRendererVisible } = createScene();
 const objectManager = createObjectManager();
 const imageTrackingController = createImageTrackingController({
   scene,
   onTrackingStateChange: (message) => {
     uiManager.setStatus(message);
     if (message === "Target detected") {
+      arObjectRoot.visible = true;
       objectManager.setVisibility(true);
     } else if (message === "Target lost") {
+      arObjectRoot.visible = false;
       objectManager.setVisibility(false);
     }
   },
@@ -62,7 +64,8 @@ const imageTrackingController = createImageTrackingController({
   }
 });
 
-objectManager.attachToRoot(scene.arObjectRoot);
+objectManager.attachToRoot(arObjectRoot);
+arObjectRoot.visible = false;
 uiManager.setState("SETUP");
 uiManager.setStatus("Select a target image to begin");
 setRendererVisible(false);

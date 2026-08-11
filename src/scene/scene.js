@@ -18,7 +18,7 @@ export function createScene() {
   renderer.domElement.style.left = "0";
   renderer.domElement.style.width = "100%";
   renderer.domElement.style.height = "100%";
-  renderer.domElement.style.zIndex = "0";
+  renderer.domElement.style.zIndex = "1";
   renderer.domElement.style.pointerEvents = "none";
   renderer.domElement.style.display = "none";
   (appElement || document.body).appendChild(renderer.domElement);
