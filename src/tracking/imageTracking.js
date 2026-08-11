@@ -32,6 +32,16 @@ export function createImageTrackingController({ scene, onTrackingStateChange, on
       anchorGroup.scale.set(1, 1, 1);
       scene.add(anchorGroup);
 
+      anchor.onTargetFound = () => {
+        targetFound = true;
+        onTrackingStateChange?.("Target detected");
+      };
+
+      anchor.onTargetLost = () => {
+        targetFound = false;
+        onTrackingStateChange?.("Target lost");
+      };
+
       await mindArThree.start();
       initialized = true;
       targetFound = false;
@@ -52,18 +62,12 @@ export function createImageTrackingController({ scene, onTrackingStateChange, on
   }
 
   function update() {
-    if (!mindArThree) {
+    if (!mindArThree || !anchorGroup) {
       return;
     }
 
-    mindArThree.update();
-
-    const anchorState = mindArThree.getAnchorState(0);
-    const nextFound = anchorState?.found ?? false;
-
-    if (nextFound !== targetFound) {
-      targetFound = nextFound;
-      onTrackingStateChange?.(nextFound ? "Target detected" : "Target lost");
+    if (targetFound) {
+      return;
     }
   }
 
