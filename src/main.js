@@ -33,7 +33,7 @@ const uiManager = createUIManager({
       objectManager.setVisibility(false);
       uiManager.setStatus("Show target image");
       uiManager.setState("AR_RUNNING");
-      scene.setRendererVisible(true);
+      setRendererVisible(true);
       animate(() => imageTrackingController.update());
     } catch (error) {
       console.error(error);
@@ -43,7 +43,7 @@ const uiManager = createUIManager({
   }
 });
 
-const { scene, animate } = createScene();
+const { scene, animate, setRendererVisible } = createScene();
 const objectManager = createObjectManager();
 const imageTrackingController = createImageTrackingController({
   scene,
@@ -65,4 +65,4 @@ const imageTrackingController = createImageTrackingController({
 objectManager.attachToRoot(scene.arObjectRoot);
 uiManager.setState("SETUP");
 uiManager.setStatus("Select a target image to begin");
-scene.setRendererVisible(false);
+setRendererVisible(false);
