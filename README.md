@@ -1,37 +1,41 @@
-# Hand Tracking HM
+# WebAR Image Tracking Prototype
 
-Hand Tracking HM is a lightweight browser-based hand interaction prototype built with Vite, Three.js, and MediaPipe Tasks Vision. It lets you use your webcam and hand landmarks to move, scale, rotate, and color a 3D cube in real time.
+This project is now a focused MindAR image-tracking experience built with Vite, Three.js, and the browser-based MindAR runtime. The flow is intentionally split into a setup phase and an AR phase so the user can configure the experience before the camera view takes over.
 
 ## Features
 
-- Webcam-based hand tracking
-- Wrist-driven cube movement
-- Pinch-based cube scaling
-- Hand roll-based cube rotation
-- Depth-based motion and color response
-- A simple UI overlay with status messaging
+- Setup-first WebAR flow
+- Image selection before camera activation
+- Object selection for the AR experience
+- MindAR target preparation and image tracking
+- A clean camera-focused AR experience
+- AR object visibility controlled by target detection
 
 ## Technology Stack
 
 - JavaScript
 - Three.js for the 3D scene
-- MediaPipe Tasks Vision for hand landmark detection
+- MindAR for image target tracking
 - Vite for local development
 
-## Architecture
+## Application Flow
 
-The app is organized around a simple pipeline:
-
-Webcam → MediaPipe hand tracking → Gesture detection → Interaction manager → Three.js scene
+1. Setup screen appears
+2. User selects a target image
+3. User selects an AR object
+4. User clicks Next
+5. The target image is prepared and compiled
+6. The camera opens and the setup UI disappears
+7. The selected object appears when the target is detected
 
 ## Project Structure
 
-- src/core/handTracking.js: webcam setup and MediaPipe initialization
-- src/gestures/gestureDetector.js: landmark-to-gesture interpretation
-- src/interaction/interactionManager.js: gesture-to-scene actions
-- src/scene/scene.js: Three.js scene, camera, renderer, and cube setup
-- src/ui/uiManager.js: camera preview and status UI
-- src/main.js: application coordinator
+- src/ui/uiManager.js: setup UI, loading state, and minimal AR status
+- src/tracking/targetCompiler.js: image preparation and MindAR target compilation
+- src/tracking/imageTracking.js: MindAR initialization, camera startup, and anchor tracking
+- src/scene/objectManager.js: AR object creation and visibility control
+- src/scene/scene.js: Three.js scene, camera, renderer, and AR root
+- src/main.js: application coordinator for setup and AR flow
 
 ## Installation
 
@@ -43,18 +47,12 @@ npm run dev
 ## Usage
 
 1. Start the app with npm run dev.
-2. Allow camera access in your browser.
-3. Place one hand in front of the camera.
-4. Move your wrist to move the cube, pinch to scale it, and roll your hand to rotate it.
+2. Select a target image from your device.
+3. Choose an AR object.
+4. Click Next to prepare the target and enter the camera experience.
+5. Show the selected image to the camera to trigger the AR object.
 
 ## Browser Requirements
 
 - A modern browser with webcam permissions is required.
 - The app depends on browser support for getUserMedia and WebGL.
-
-## Future Roadmap
-
-- Multi-hand tracking
-- Additional gestures such as open palm, fist, swipe, and grab/release
-- Reusable gesture APIs for SDK-style expansion
-- Multiple interactive objects and scene controls

@@ -1,0 +1,90 @@
+import { APP_CONFIG } from "../config.js";
+
+export function createImageTrackingController({ scene, onTrackingStateChange, onError }) {
+  let mindArThree = null;
+  let anchorGroup = null;
+  let initialized = false;
+  let targetFound = false;
+
+  async function initialize(targetSrc = APP_CONFIG.imageTracking.targetAssetPath) {
+    if (initialized) {
+      return;
+    }
+
+    try {
+      const { MindARThree } = await import("mind-ar/dist/mindar-image-three.prod.js");
+      mindArThree = new MindARThree({
+        container: document.body,
+        imageTargetSrc: targetSrc,
+        uiScanning: false,
+        uiError: false
+      });
+
+      const { renderer, scene: arScene, camera } = mindArThree;
+      scene.add(arScene);
+      scene.add(camera);
+
+      document.body.appendChild(renderer.domElement);
+
+      const anchor = mindArThree.addAnchor(0);
+      anchorGroup = anchor.group;
+      anchorGroup.position.set(0, 0, 0);
+      anchorGroup.scale.set(1, 1, 1);
+      scene.add(anchorGroup);
+
+      await mindArThree.start();
+      initialized = true;
+      targetFound = false;
+      onTrackingStateChange?.("Show target image");
+    } catch (error) {
+      onError?.("Image tracking could not be initialized. This requires a camera-enabled browser context.", error);
+      throw error;
+    }
+  }
+
+  function attachObject(object) {
+    if (!anchorGroup || !object) {
+      return;
+    }
+
+    anchorGroup.clear();
+    anchorGroup.add(object);
+  }
+
+  function update() {
+    if (!mindArThree) {
+      return;
+    }
+
+    mindArThree.update();
+
+    const anchorState = mindArThree.getAnchorState(0);
+    const nextFound = anchorState?.found ?? false;
+
+    if (nextFound !== targetFound) {
+      targetFound = nextFound;
+      onTrackingStateChange?.(nextFound ? "Target detected" : "Target lost");
+    }
+  }
+
+  function getAnchorGroup() {
+    return anchorGroup;
+  }
+
+  function getTrackingState() {
+    return {
+      found: targetFound,
+      position: anchorGroup?.position ? anchorGroup.position.clone() : null,
+      rotation: anchorGroup?.quaternion ? anchorGroup.quaternion.clone() : null,
+      scale: anchorGroup?.scale ? anchorGroup.scale.clone() : null
+    };
+  }
+
+  return {
+    initialize,
+    attachObject,
+    update,
+    getAnchorGroup,
+    getTrackingState
+  };
+}

@@ -1,19 +1,19 @@
 # Architecture
 
-The application follows a simple layered architecture so the hand-tracking pipeline can evolve without entangling the 3D scene.
+The application follows a clear setup-first architecture so the AR experience stays separated from configuration and remains focused on the camera view.
 
 ## Flow
 
-1. The UI layer creates the camera preview and status display.
-2. The tracking layer initializes the webcam and MediaPipe hand landmarker.
-3. The gesture layer interprets landmarks into motion, pinch, roll, and depth signals.
-4. The interaction layer translates those signals into cube transformations.
-5. The scene layer renders the cube and the surrounding environment.
+1. The UI layer presents the setup form, image preview, object selection, and preparation/loading state.
+2. The target compiler prepares the user-selected image for MindAR image tracking.
+3. The image-tracking layer initializes the camera, starts MindAR, and reports target found/lost state.
+4. The object manager creates the selected AR object and attaches it to the tracked anchor root.
+5. The scene layer renders the 3D object and keeps the AR experience visually clean.
 
 ## Separation of Responsibilities
 
-- Core: webcam and MediaPipe initialization
-- Gestures: landmark interpretation
-- Interaction: application actions
-- Scene: Three.js rendering and object setup
-- UI: visible status and help text
+- UI: setup screen, image picker, object dropdown, loading feedback, and minimal AR status
+- Target Compiler: image loading and MindAR target compilation
+- Image Tracking: camera startup, target detection, confidence state, and tracking updates
+- Object Manager: object creation, visibility, and attachment to the AR anchor root
+- Scene: Three.js rendering, camera setup, and AR root placement

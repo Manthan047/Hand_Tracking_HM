@@ -1,45 +1,68 @@
 import "./style.css";
 import { createScene } from "./scene/scene.js";
-import { createHandTrackingController } from "./core/handTracking.js";
-import { detectGesture } from "./gestures/gestureDetector.js";
-import { createInteractionManager } from "./interaction/interactionManager.js";
 import { createUIManager } from "./ui/uiManager.js";
+import { createObjectManager } from "./scene/objectManager.js";
+import { createImageTrackingController } from "./tracking/imageTracking.js";
+import { compileTargetImage } from "./tracking/targetCompiler.js";
 
-const uiManager = createUIManager();
-const { object, animate } = createScene();
-const interactionManager = createInteractionManager({ object });
-
-const handTrackingController = createHandTrackingController({
-  videoElement: uiManager.videoElement,
-  onHandResult: (result) => {
-    const gestureData = detectGesture(result);
-
-    if (!gestureData) {
-      uiManager.setStatus("No hand detected");
-      interactionManager.update(null);
+const uiManager = createUIManager({
+  onNext: async ({ file, objectKey }) => {
+    if (!file) {
+      uiManager.setError("Please select a target image.");
       return;
     }
 
-    uiManager.setStatus(gestureData.pinchDetected ? "Pinch detected" : "Hand detected");
-    interactionManager.update(gestureData);
-  },
-  onStatusChange: (message) => uiManager.setStatus(message),
-  onError: (message, error) => {
-    uiManager.setStatus(message);
-    console.error(error);
+    if (!objectKey) {
+      uiManager.setError("Please select an AR object.");
+      return;
+    }
+
+    uiManager.setState("PREPARING");
+    uiManager.setStatus("Preparing target image...");
+
+    try {
+      const compiledTarget = await compileTargetImage(file, (progress) => {
+        uiManager.setStatus(`Preparing target image... ${progress}%`);
+      });
+
+      uiManager.setStatus("Initializing AR tracker...");
+      await imageTrackingController.initialize(compiledTarget.targetUrl);
+
+      const selectedObject = objectManager.createSelectedObject(objectKey);
+      imageTrackingController.attachObject(selectedObject);
+      objectManager.setVisibility(false);
+      uiManager.setStatus("Show target image");
+      uiManager.setState("AR_RUNNING");
+      scene.setRendererVisible(true);
+      animate(() => imageTrackingController.update());
+    } catch (error) {
+      console.error(error);
+      uiManager.setState("SETUP");
+      uiManager.setError(error.message || "Unable to prepare the AR target.");
+    }
   }
 });
 
-async function initializeApplication() {
-  try {
-    await handTrackingController.initialize();
-    await handTrackingController.initializeCamera();
-    handTrackingController.startDetectionLoop();
-    animate();
-    uiManager.setStatus("Tracking active");
-  } catch (error) {
+const { scene, animate } = createScene();
+const objectManager = createObjectManager();
+const imageTrackingController = createImageTrackingController({
+  scene,
+  onTrackingStateChange: (message) => {
+    uiManager.setStatus(message);
+    if (message === "Target detected") {
+      objectManager.setVisibility(true);
+    } else if (message === "Target lost") {
+      objectManager.setVisibility(false);
+    }
+  },
+  onError: (message, error) => {
     console.error(error);
+    uiManager.setState("SETUP");
+    uiManager.setError(message);
   }
-}
+});
 
-initializeApplication();
+objectManager.attachToRoot(scene.arObjectRoot);
+uiManager.setState("SETUP");
+uiManager.setStatus("Select a target image to begin");
+scene.setRendererVisible(false);

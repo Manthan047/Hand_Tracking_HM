@@ -29,5 +29,9 @@ export const APP_CONFIG = {
       depth: 0.04
     },
     pinchThreshold: 0.045
+  },
+  imageTracking: {
+    targetAssetPath: "/targets/default-target.mind",
+    targetName: "default-target"
   }
 };
