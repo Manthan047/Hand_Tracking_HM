@@ -12,7 +12,7 @@ export function createImageTrackingController({ scene, onTrackingStateChange, on
     }
 
     try {
-      const { MindARThree } = await import("mind-ar/dist/mindar-image-three.prod.js");
+      const { MindARThree } = await import("../../node_modules/mind-ar/dist/mindar-image-three.prod.js");
       mindArThree = new MindARThree({
         container: document.body,
         imageTargetSrc: targetSrc,
@@ -43,6 +43,18 @@ export function createImageTrackingController({ scene, onTrackingStateChange, on
       };
 
       await mindArThree.start();
+
+      if (mindArThree.video) {
+        mindArThree.video.style.position = "fixed";
+        mindArThree.video.style.inset = "0";
+        mindArThree.video.style.width = "100%";
+        mindArThree.video.style.height = "100%";
+        mindArThree.video.style.objectFit = "cover";
+        mindArThree.video.style.zIndex = "0";
+        mindArThree.video.style.display = "block";
+        mindArThree.video.style.opacity = "1";
+      }
+
       initialized = true;
       targetFound = false;
       onTrackingStateChange?.("Show target image");
